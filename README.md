@@ -300,7 +300,7 @@ aws eks update-kubeconfig writes a kubeconfig to the runner so kubectl and helm 
 
 helm upgrade --install installs the chart if it doesn’t exist, or updates it if it does.
 
-10. GitHub Secrets to create
+## 10. GitHub Secrets to create
 
 In your GitHub repo: Settings → Secrets → Actions → New repository secret.
 
@@ -359,7 +359,7 @@ This JSON contains a small set of permissions for pushing to ECR and reading EKS
 
 If you want the CI to create ECR repositories, add ecr:CreateRepository. If nodes cannot pull images you may need iam:PassRole depending on your setup. For learning, Admin is fine; for production refine the policy.
 
-11. Deploy & verification commands
+## 11. Deploy & verification commands
 
 After pushing to main, the GitHub Action will run.
 
@@ -382,7 +382,7 @@ http://localhost:5000
 
 You can also helm list -n default to see releases.
 
-12. Troubleshooting & common gotchas
+## 12. Troubleshooting & common gotchas
 
 No such file ~/.kube/config — happens if aws eks update-kubeconfig failed. Check AWS permissions and cluster name.
 
@@ -396,13 +396,13 @@ Permissions errors — double-check IAM user keys in GitHub Secrets and the user
 
 Nodes cannot pull private ECR images — ensure the node instance role has AmazonEC2ContainerRegistryReadOnly or equivalent.
 
-13. Cleanup (destroy resources to avoid charges)
-# delete Helm release
+##13. Cleanup (destroy resources to avoid charges)
+##### delete Helm release
 helm uninstall k8s-eks-demo --namespace default
 
-# delete ECR repository (optional)
+##### delete ECR repository (optional)
 aws ecr delete-repository --repository-name k8s-eks-demo --region us-east-1 --force
 
-# delete EKS cluster
+##### delete EKS cluster
 eksctl delete cluster --name ci-demo-cluster --region us-east-1
 
