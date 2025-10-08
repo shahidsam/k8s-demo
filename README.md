@@ -396,7 +396,7 @@ Permissions errors — double-check IAM user keys in GitHub Secrets and the user
 
 Nodes cannot pull private ECR images — ensure the node instance role has AmazonEC2ContainerRegistryReadOnly or equivalent.
 
-##13. Cleanup (destroy resources to avoid charges)
+## 13. Cleanup (destroy resources to avoid charges)
 ##### delete Helm release
 helm uninstall k8s-eks-demo --namespace default
 
