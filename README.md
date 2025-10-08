@@ -45,6 +45,8 @@ Helm chart manages Kubernetes Deployment + Service.
 CI builds the image, pushes to ECR and runs helm upgrade --install against EKS.
 
 ## 2. Repo structure (copy this into your repo)
+
+
 k8s-eks-demo/
 ├── app/
 │   ├── app.py
@@ -59,6 +61,8 @@ k8s-eks-demo/
 └── .github/
     └── workflows/
         └── ci-cd-eks.yml
+
+
 
 ## 3. App code (app/app.py)
 from flask import Flask, jsonify
