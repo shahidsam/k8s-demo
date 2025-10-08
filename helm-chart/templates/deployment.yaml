@@ -1,7 +1,7 @@
-apiVersion: app/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ iclude "k8s-demo.fullname" . }}
+  name: {{ include "k8s-demo.fullname" . }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:

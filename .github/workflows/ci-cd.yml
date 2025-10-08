@@ -1,9 +1,11 @@
-name: CI/CD Kubernetes
+name: CI/CD to EKS
 
 on:
   push:
-    branches: [ main ]
-  pull_request:
+    branches: []
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
 
 jobs:
   build:
@@ -11,28 +13,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Docker
-        uses: docker/setup-buildx-action@v2
-
-      - name: Login to GitHub Container Registry
-        uses: docker/login-action@v2
+      - name: Configure AWS credentials 
+        uses: aws-actions/configure-aws-credentials@v2   #Allow Actions to authenticate to AWS 
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v4
-        with:
-          context: .
-          push: true
-          tags: ghcr.io/${{ github.repository_owner }}/k8s-demo:latest
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1     #logs Docker into ECR
+
+      - name: Build, Tag and Push Docker Image    #pushes Docker image to AWS ECR
+        run: |
+          docker buildx create --use
+          docker buildx build --platform linux/amd64 -t k8s-demo:latest .
+          docker tag k8s-demo:latest ${{ secrets.ECR_REPOSITORY }}:latest
+          docker push ${{ secrets.ECR_REPOSITORY }}:latest
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2    #Allow Actions to authenticate to AWS
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Setup kubectl
         uses: azure/setup-kubectl@v3
@@ -44,10 +54,11 @@ jobs:
         with:
           version: v3.12.0
 
-      - name: Deploy to Kubernetes
-        env:
-          KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
+      - name: Update kubeconfig
         run: |
-          echo "$KUBE_CONFIG_DATA" | base64 --decode > kubeconfig
-          export KUBECONFIG=kubeconfig
+          aws eks update-kubeconfig --name ${{ secrets.CLUSTER_NAME }} --region ${{ secrets.AWS_REGION }}       
+
+      - name: Deploy with Helm    #deploys app container via Helm
+        run: |
           helm upgrade --install k8s-demo helm-chart/ --namespace default --create-namespace
+
