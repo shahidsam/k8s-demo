@@ -1,10 +1,10 @@
-Kubernetes CI/CD (EKS) — Full Project README
+# Kubernetes CI/CD (EKS) — Full Project README
 
 Goal: a production-style CI/CD pipeline that builds a Dockerized Flask app, pushes the image to Amazon ECR, and deploys it to Amazon EKS using Helm, all automated with GitHub Actions.
 
 This README is a ready-to-copy file for your repo. It contains step-by-step commands, example files, the exact GitHub Actions workflow, IAM notes and troubleshooting tips.
 
-Table of contents
+### Table of contents
 
 Project overview
 
@@ -34,7 +34,7 @@ Cleanup
 
 Next steps / hardening
 
-1. Project overview
+## 1. Project overview
 
 Simple Flask app that returns JSON at /.
 
@@ -44,7 +44,7 @@ Helm chart manages Kubernetes Deployment + Service.
 
 CI builds the image, pushes to ECR and runs helm upgrade --install against EKS.
 
-2. Repo structure (copy this into your repo)
+## 2. Repo structure (copy this into your repo)
 k8s-eks-demo/
 ├── app/
 │   ├── app.py
@@ -60,7 +60,7 @@ k8s-eks-demo/
     └── workflows/
         └── ci-cd-eks.yml
 
-3. App code (app/app.py)
+## 3. App code (app/app.py)
 from flask import Flask, jsonify
 
 app = Flask(__name__)
@@ -77,7 +77,7 @@ app/requirements.txt
 
 Flask==2.3.2
 
-4. Dockerfile (project root)
+## 4. Dockerfile (project root)
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -91,9 +91,9 @@ EXPOSE 5000
 
 CMD ["python", "app.py"]
 
-5. Helm chart
+## 5. Helm chart
 
-helm-chart/Chart.yaml
+### helm-chart/Chart.yaml
 
 apiVersion: v2
 name: k8s-eks-demo
@@ -102,7 +102,7 @@ version: 0.1.0
 appVersion: "1.0"
 
 
-helm-chart/values.yaml (update repository after creating ECR)
+### helm-chart/values.yaml (update repository after creating ECR)
 
 replicaCount: 1
 
@@ -116,7 +116,7 @@ service:
   port: 5000
 
 
-helm-chart/templates/deployment.yaml
+### helm-chart/templates/deployment.yaml
 
 apiVersion: apps/v1
 kind: Deployment
@@ -139,7 +139,7 @@ spec:
             - containerPort: {{ .Values.service.port }}
 
 
-helm-chart/templates/service.yaml
+### helm-chart/templates/service.yaml
 
 apiVersion: v1
 kind: Service
@@ -157,25 +157,25 @@ spec:
 
 Tip: you can helm template helm-chart/ locally to preview rendered manifests.
 
-6. Local build & test (optional)
+## 6. Local build & test (optional)
 
 Build locally and run to verify app works before pushing:
 
-# build
+###### build
 docker build -t k8s-eks-demo:local .
 
-# run
+###### run
 docker run --rm -p 5000:5000 k8s-eks-demo:local
 
-# test
+###### test
 curl http://localhost:5000
-# {"message":"Hello from EKS!"}
+###### {"message":"Hello from EKS!"}
 
-7. AWS / EKS setup — step-by-step
+## 7. AWS / EKS setup — step-by-step
 
 Prereqs on your machine: aws CLI, kubectl, eksctl, helm, docker. Configure AWS CLI with credentials first: aws configure.
 
-7.1 Install prerequisites
+### 7.1 Install prerequisites
 
 (macOS/Homebrew examples)
 
@@ -183,7 +183,7 @@ brew install awscli kubectl helm docker
 brew tap weaveworks/tap
 brew install weaveworks/tap/eksctl
 
-7.2 Create EKS cluster with eksctl
+### 7.2 Create EKS cluster with eksctl
 
 This creates an EKS control plane + managed nodegroup. Adjust region/instance types to your budget.
 
@@ -201,22 +201,22 @@ eksctl create cluster \
 
 After creation, eksctl updates your ~/.kube/config automatically.
 
-7.3 Verify cluster
+### 7.3 Verify cluster
 kubectl get nodes
 kubectl get pods -n kube-system
 
-8. Amazon ECR setup & push image
-8.1 Create ECR repository
+## 8. Amazon ECR setup & push image
+### 8.1 Create ECR repository
 aws ecr create-repository --repository-name k8s-eks-demo --region us-east-1
 
 
 Record the repository URI printed by the command (format: 123456789012.dkr.ecr.us-east-1.amazonaws.com/k8s-eks-demo). Put that into helm-chart/values.yaml → image.repository.
 
-8.2 Authenticate Docker to ECR
+### 8.2 Authenticate Docker to ECR
 aws ecr get-login-password --region us-east-1 \
   | docker login --username AWS --password-stdin 123456789012.dkr.ecr.us-east-1.amazonaws.com
 
-8.3 Build & push image (locally)
+### 8.3 Build & push image (locally)
 docker build -t k8s-eks-demo:latest .
 docker tag k8s-eks-demo:latest 123456789012.dkr.ecr.us-east-1.amazonaws.com/k8s-eks-demo:latest
 docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/k8s-eks-demo:latest
@@ -224,7 +224,7 @@ docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/k8s-eks-demo:latest
 
 If pushing from CI, the GitHub workflow will do the same steps (see below).
 
-9. GitHub Actions workflow (complete)
+## 9. GitHub Actions workflow (complete)
 
 Create .github/workflows/ci-cd-eks.yml with this content (copy as-is; update region, repository and cluster name via GitHub Secrets):
 
