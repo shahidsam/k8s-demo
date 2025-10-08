@@ -1,0 +1,19 @@
+apiVersion: app/v1
+kind: Deployment
+metadata:
+  name: {{ iclude "k8s-demo.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "k8s-demo.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "k8s-demo.name" . }}
+    spec:
+      containers:
+        - name: {{ include "k8s-demo.name" . }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.service.port }} 

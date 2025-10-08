@@ -1,0 +1,10 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/<YOUR_USERNAME>/k8s-demo
+  pullPolicy: IfNotPresent
+  tag: latest
+
+service:
+  type: ClusterIp
+  port: 5000
